@@ -10,6 +10,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.math.BigDecimal;
@@ -27,26 +28,20 @@ class WalletControllerTest {
     private WalletController walletController;
 
     @Test
-    @DisplayName("Should create wallet")
-    void shouldCreateWallet() {
-        // Given
+    @DisplayName("Should return 201 with wallet on success")
+    void shouldReturn201OnSuccess() {
         UUID userId = UUID.randomUUID();
-        UUID walletId = UUID.randomUUID();
         CreateWalletRequest request = new CreateWalletRequest();
         request.setUserId(userId);
-
         Wallet wallet = new Wallet();
-        wallet.setId(walletId);
+        wallet.setId(UUID.randomUUID());
         wallet.setBalance(BigDecimal.ZERO);
-
         when(walletService.createWalletForUser(userId)).thenReturn(wallet);
 
-        // When
         ResponseEntity<Wallet> response = walletController.createWallet(request);
 
-        // Then
-        assertEquals(200, response.getStatusCode().value());
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
         assertEquals(wallet, response.getBody());
-        verify(walletService, times(1)).createWalletForUser(userId);
     }
+
 }

@@ -10,9 +10,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -26,20 +28,20 @@ class UserControllerTest {
     private UserController userController;
 
     @Test
-    @DisplayName("Should create user")
-    void shouldCreateUser() {
-        // Given
-        CreateUserRequest request = new CreateUserRequest("testuser", "test@example.com");
+    @DisplayName("Should return 201 with created user")
+    void shouldReturn201OnSuccess() {
+        CreateUserRequest request = new CreateUserRequest("johndoe", "john@example.com");
+        User saved = new User();
+        saved.setId(UUID.randomUUID());
+        saved.setUsername("johndoe");
+        saved.setEmail("john@example.com");
+        when(userService.createUser(any(User.class))).thenReturn(saved);
 
-        User createdUser = new User(UUID.randomUUID(), "testuser", "test@example.com", null);
-        when(userService.createUser(any(User.class))).thenReturn(createdUser);
-
-        // When
         ResponseEntity<User> response = userController.createUser(request);
 
-        // Then
-        assertEquals(200, response.getStatusCode().value());
-        assertEquals(createdUser, response.getBody());
-        verify(userService, times(1)).createUser(any(User.class));
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals("johndoe", response.getBody().getUsername());
+        verify(userService).createUser(any(User.class));
     }
 }
