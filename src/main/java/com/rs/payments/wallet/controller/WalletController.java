@@ -1,6 +1,9 @@
 package com.rs.payments.wallet.controller;
 
+import com.rs.payments.wallet.dto.BalanceResponse;
 import com.rs.payments.wallet.dto.CreateWalletRequest;
+import com.rs.payments.wallet.dto.DepositRequest;
+import com.rs.payments.wallet.dto.WithdrawRequest;
 import com.rs.payments.wallet.model.Wallet;
 import com.rs.payments.wallet.service.WalletService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -11,10 +14,14 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/wallets")
@@ -42,4 +49,27 @@ public class WalletController {
         Wallet wallet = walletService.createWalletForUser(request.getUserId());
         return ResponseEntity.status(HttpStatus.CREATED).body(wallet);
     }
+
+
+    @PostMapping("/{id}/deposit")
+    public ResponseEntity<Wallet> deposit(@PathVariable UUID id,
+                                          @Valid @RequestBody DepositRequest request) {
+        Wallet wallet = walletService.deposit(id, request.getAmount());
+        return ResponseEntity.ok(wallet);
+    }
+
+
+    @PostMapping("/{id}/withdraw")
+    public ResponseEntity<Wallet> withdraw(@PathVariable UUID id,
+                                           @Valid @RequestBody WithdrawRequest request) {
+        Wallet wallet = walletService.withdraw(id, request.getAmount());
+        return ResponseEntity.ok(wallet);
+    }
+
+
+//    @GetMapping("/{id}/balance")
+//    public ResponseEntity<BalanceResponse> getBalance(@PathVariable UUID id) {
+//        return ResponseEntity.ok(walletService.getBalance(id));
+//    }
+
 }

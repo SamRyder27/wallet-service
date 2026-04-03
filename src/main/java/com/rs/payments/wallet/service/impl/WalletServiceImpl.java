@@ -1,5 +1,6 @@
 package com.rs.payments.wallet.service.impl;
 
+import com.rs.payments.wallet.dto.BalanceResponse;
 import com.rs.payments.wallet.exception.ResourceNotFoundException;
 import com.rs.payments.wallet.model.User;
 import com.rs.payments.wallet.model.Wallet;
@@ -35,4 +36,15 @@ public class WalletServiceImpl implements WalletService {
         user = userRepository.save(user); // Cascade saves wallet
         return user.getWallet();
     }
+
+    @Override
+    public Wallet deposit(UUID walletId, BigDecimal amount) {
+        return null;
+    }
+
+    @Override
+    public Wallet withdraw(UUID walletId, BigDecimal amount) {
+        return null;
+    }
+
 }
