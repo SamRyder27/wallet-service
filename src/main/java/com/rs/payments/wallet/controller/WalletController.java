@@ -78,16 +78,24 @@ public class WalletController {
             }
     )
     @PostMapping("/{id}/withdraw")
-    public ResponseEntity<Wallet> withdraw(@PathVariable UUID id,
+    public ResponseEntity<Wallet> withdraw (@PathVariable UUID id,
                                            @Valid @RequestBody WithdrawRequest request) {
         Wallet wallet = walletService.withdraw(id, request.getAmount());
         return ResponseEntity.ok(wallet);
     }
 
-
-//    @GetMapping("/{id}/balance")
-//    public ResponseEntity<BalanceResponse> getBalance(@PathVariable UUID id) {
-//        return ResponseEntity.ok(walletService.getBalance(id));
-//    }
+    @Operation(
+            summary = "Get wallet balance",
+            description = "Returns the current balance of the wallet.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Balance retrieved",
+                            content = @Content(schema = @Schema(implementation = BalanceResponse.class))),
+                    @ApiResponse(responseCode = "404", description = "Wallet not found")
+            }
+    )
+    @GetMapping("/{id}/balance")
+    public ResponseEntity<BalanceResponse> getBalance(@PathVariable UUID id) {
+        return ResponseEntity.ok(walletService.getBalance(id));
+    }
 
 }

@@ -48,4 +48,5 @@ public class UserController {
         User created = userService.createUser(user);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
+
 }

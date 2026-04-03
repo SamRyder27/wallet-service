@@ -48,6 +48,7 @@ public class WalletServiceImpl implements WalletService {
         wallet.setUser(user);
         user.setWallet(wallet);
 
+
         user = userRepository.save(user); // Cascade saves wallet
         return user.getWallet();
     }
@@ -84,12 +85,14 @@ public class WalletServiceImpl implements WalletService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public BalanceResponse getBalance(UUID walletId) {
         Wallet wallet = findWalletById(walletId);
         return new BalanceResponse(wallet.getId(), wallet.getBalance());
     }
 
     @Override
+    @Transactional
     public TransferResponse transfer(UUID fromWalletId, UUID toWalletId, BigDecimal amount) {
 
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {

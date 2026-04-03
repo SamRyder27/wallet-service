@@ -156,21 +156,21 @@ class WalletControllerTest {
         void shouldReturnBalance() {
             UUID id = UUID.randomUUID();
             BalanceResponse balanceResponse = new BalanceResponse(id, new BigDecimal("100.00"));
-          //  when(walletService.getBalance(id)).thenReturn(balanceResponse);
+            when(walletService.getBalance(id)).thenReturn(balanceResponse);
 
-          //  ResponseEntity<BalanceResponse> response = walletController.getBalance(id);
+            ResponseEntity<BalanceResponse> response = walletController.getBalance(id);
 
-          //  assertEquals(HttpStatus.OK, response.getStatusCode());
-         //   assertEquals(new BigDecimal("100.00"), response.getBody().getBalance());
+            assertEquals(HttpStatus.OK, response.getStatusCode());
+            assertEquals(new BigDecimal("100.00"), response.getBody().getBalance());
         }
 
         @Test
         @DisplayName("Should propagate ResourceNotFoundException")
         void shouldPropagateNotFound() {
             UUID id = UUID.randomUUID();
-         //   when(walletService.getBalance(id)).thenThrow(new ResourceNotFoundException("Wallet not found"));
+            when(walletService.getBalance(id)).thenThrow(new ResourceNotFoundException("Wallet not found"));
 
-          //  assertThrows(ResourceNotFoundException.class, () -> walletController.getBalance(id));
+            assertThrows(ResourceNotFoundException.class, () -> walletController.getBalance(id));
         }
     }
 }
