@@ -40,6 +40,9 @@ class WalletServiceImplTest {
     @Mock
     private WalletRepository walletRepository;
 
+    @Mock
+    private TransactionRepository transactionRepository;
+
     @InjectMocks
     private WalletServiceImpl walletService;
 
@@ -62,51 +65,56 @@ class WalletServiceImplTest {
         wallet.setBalance(new BigDecimal("100.00"));
     }
 
-    @Test
-    @DisplayName("Should create wallet for existing user")
-    void shouldCreateWalletForExistingUser() {
-        // Given
-        UUID userId = UUID.randomUUID();
-        User user = new User();
-        user.setId(userId);
-        
-        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-        // The service saves the user, which cascades to wallet. 
-        // We mock save to return the user.
-        when(userRepository.save(user)).thenReturn(user);
+    @Nested
+    @DisplayName("createWalletForUser")
+    class CreateWalletTests {
+        @Test
+        @DisplayName("Should create wallet for existing user")
+        void shouldCreateWalletForExistingUser() {
+            // Given
+            UUID userId = UUID.randomUUID();
+            User user = new User();
+            user.setId(userId);
 
-        // When
-        Wallet result = walletService.createWalletForUser(userId);
+            when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+            // The service saves the user, which cascades to wallet.
+            // We mock save to return the user.
+            when(userRepository.save(user)).thenReturn(user);
 
-        // Then
-        assertNotNull(result);
-        assertEquals(BigDecimal.ZERO, result.getBalance());
-        assertEquals(walletService.createWalletForUser(userId).getBalance(), BigDecimal.ZERO);
-        
-        // Verify interactions
-        verify(userRepository, times(2)).findById(userId); // Called twice due to second assert
-        verify(userRepository, times(2)).save(user);
-    }
+            // When
+            Wallet result = walletService.createWalletForUser(userId);
 
-    @Test
-    @DisplayName("Should throw exception when user not found")
-    void shouldThrowExceptionWhenUserNotFound() {
-        // Given
-        UUID userId = UUID.randomUUID();
-        when(userRepository.findById(userId)).thenReturn(Optional.empty());
+            // Then
+            assertNotNull(result);
+            assertEquals(BigDecimal.ZERO, result.getBalance());
+            assertEquals(walletService.createWalletForUser(userId).getBalance(), BigDecimal.ZERO);
 
-        // When & Then
-        assertThrows(ResourceNotFoundException.class, () -> walletService.createWalletForUser(userId));
-        verify(userRepository, never()).save(any());
-    }
-    @Test
-    @DisplayName("Should throw WalletAlreadyExistsException when user already has a wallet")
-    void shouldThrowWhenWalletAlreadyExists() {
-        when(userRepository.findById(userId)).thenReturn(Optional.of(user));
-        when(walletRepository.existsByUserId(userId)).thenReturn(true);
+            // Verify interactions
+            verify(userRepository, times(2)).findById(userId); // Called twice due to second assert
+            verify(userRepository, times(2)).save(user);
+        }
 
-        assertThrows(WalletAlreadyExistsException.class, () -> walletService.createWalletForUser(userId));
-        verify(walletRepository, never()).save(any());
+        @Test
+        @DisplayName("Should throw exception when user not found")
+        void shouldThrowExceptionWhenUserNotFound() {
+            // Given
+            UUID userId = UUID.randomUUID();
+            when(userRepository.findById(userId)).thenReturn(Optional.empty());
+
+            // When & Then
+            assertThrows(ResourceNotFoundException.class, () -> walletService.createWalletForUser(userId));
+            verify(userRepository, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("Should throw WalletAlreadyExistsException when user already has a wallet")
+        void shouldThrowWhenWalletAlreadyExists() {
+            when(userRepository.findById(userId)).thenReturn(Optional.of(user));
+            when(walletRepository.existsByUserId(userId)).thenReturn(true);
+
+            assertThrows(WalletAlreadyExistsException.class, () -> walletService.createWalletForUser(userId));
+            verify(walletRepository, never()).save(any());
+        }
     }
 
     // ── deposit ───────────────────────────────────────────────────────────────
@@ -120,13 +128,13 @@ class WalletServiceImplTest {
         void shouldDepositAndCreateTransaction() {
             when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
             when(walletRepository.save(wallet)).thenReturn(wallet);
-           // when(transactionRepository.save(any())).thenReturn(new Transaction());
+            when(transactionRepository.save(any())).thenReturn(new Transaction());
 
             Wallet result = walletService.deposit(walletId, new BigDecimal("50.00"));
 
             assertEquals(new BigDecimal("150.00"), result.getBalance());
             ArgumentCaptor<Transaction> captor = ArgumentCaptor.forClass(Transaction.class);
-           // verify(transactionRepository).save(captor.capture());
+            verify(transactionRepository).save(captor.capture());
             assertEquals(TransactionType.DEPOSIT, captor.getValue().getType());
             assertEquals(new BigDecimal("50.00"), captor.getValue().getAmount());
         }
@@ -173,13 +181,13 @@ class WalletServiceImplTest {
         void shouldWithdrawAndCreateTransaction() {
             when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
             when(walletRepository.save(wallet)).thenReturn(wallet);
-          //  when(transactionRepository.save(any())).thenReturn(new Transaction());
+            when(transactionRepository.save(any())).thenReturn(new Transaction());
 
             Wallet result = walletService.withdraw(walletId, new BigDecimal("40.00"));
 
             assertEquals(new BigDecimal("60.00"), result.getBalance());
             ArgumentCaptor<Transaction> captor = ArgumentCaptor.forClass(Transaction.class);
-          //  verify(transactionRepository).save(captor.capture());
+            verify(transactionRepository).save(captor.capture());
             assertEquals(TransactionType.WITHDRAWAL, captor.getValue().getType());
         }
 
@@ -198,11 +206,11 @@ class WalletServiceImplTest {
         void shouldAllowWithdrawingExactBalance() {
             when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
             when(walletRepository.save(wallet)).thenReturn(wallet);
-           // when(transactionRepository.save(any())).thenReturn(new Transaction());
+            when(transactionRepository.save(any())).thenReturn(new Transaction());
 
             Wallet result = walletService.withdraw(walletId, new BigDecimal("100.00"));
 
-            //assertEquals(BigDecimal.ZERO, result.getBalance());
+
             assertEquals(0, result.getBalance().compareTo(BigDecimal.ZERO),
                     "Balance should be zero after withdrawing full amount");
         }
