@@ -27,10 +27,24 @@ public class TransferController {
         this.walletService = walletService;
     }
 
+    @Operation(
+            summary = "Transfer funds between wallets",
+            description = "Atomically transfers funds from one wallet to another. Rolls back entirely on insufficient funds.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Transfer successful",
+                            content = @Content(schema = @Schema(implementation = TransferResponse.class))),
+                    @ApiResponse(responseCode = "400", description = "Invalid amount, insufficient funds, or same-wallet transfer"),
+                    @ApiResponse(responseCode = "404", description = "One or both wallets not found")
+            }
+    )
     @PostMapping
     public ResponseEntity<TransferResponse> transfer(@Valid @RequestBody TransferRequest request) {
-
-        return ResponseEntity.ok(null);
+        TransferResponse response = walletService.transfer(
+                request.getFromWalletId(),
+                request.getToWalletId(),
+                request.getAmount()
+        );
+        return ResponseEntity.ok(response);
     }
 }
 

@@ -85,14 +85,33 @@ public class WalletServiceImpl implements WalletService {
 
     @Override
     public BalanceResponse getBalance(UUID walletId) {
-//        Wallet wallet = findWalletById(walletId);
-//        return new BalanceResponse(wallet.getId(), wallet.getBalance());
-        return null;
+        Wallet wallet = findWalletById(walletId);
+        return new BalanceResponse(wallet.getId(), wallet.getBalance());
     }
 
     @Override
     public TransferResponse transfer(UUID fromWalletId, UUID toWalletId, BigDecimal amount) {
-        return null;
+
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Transfer amount must be greater than 0.");
+        }
+        if (fromWalletId.equals(toWalletId)) {
+            throw new IllegalArgumentException("Cannot transfer to the same wallet.");
+        }
+        Wallet fromWallet = findWalletById(fromWalletId);
+        Wallet toWallet = findWalletById(toWalletId);
+        if (fromWallet.getBalance().compareTo(amount) < 0) {
+            throw new InsufficientFundsException("Insufficient funds: available balance is " + fromWallet.getBalance());
+        }
+        fromWallet.setBalance(fromWallet.getBalance().subtract(amount));
+        toWallet.setBalance(toWallet.getBalance().add(amount));
+        walletRepository.save(fromWallet);
+        walletRepository.save(toWallet);
+        LocalDateTime now = LocalDateTime.now();
+        recordTransactionAt(fromWallet, amount, TransactionType.TRANSFER_OUT, "Transfer to wallet " + toWalletId, now);
+        recordTransactionAt(toWallet, amount, TransactionType.TRANSFER_IN, "Transfer from wallet " + fromWalletId, now);
+        return new TransferResponse(fromWalletId, toWalletId, amount, fromWallet.getBalance(), now);
+
     }
 
     /*
