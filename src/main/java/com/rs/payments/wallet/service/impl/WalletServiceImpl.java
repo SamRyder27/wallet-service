@@ -1,6 +1,7 @@
 package com.rs.payments.wallet.service.impl;
 
 import com.rs.payments.wallet.dto.BalanceResponse;
+import com.rs.payments.wallet.dto.TransferResponse;
 import com.rs.payments.wallet.exception.InsufficientFundsException;
 import com.rs.payments.wallet.exception.ResourceNotFoundException;
 import com.rs.payments.wallet.exception.WalletAlreadyExistsException;
@@ -82,6 +83,17 @@ public class WalletServiceImpl implements WalletService {
 
     }
 
+    @Override
+    public BalanceResponse getBalance(UUID walletId) {
+//        Wallet wallet = findWalletById(walletId);
+//        return new BalanceResponse(wallet.getId(), wallet.getBalance());
+        return null;
+    }
+
+    @Override
+    public TransferResponse transfer(UUID fromWalletId, UUID toWalletId, BigDecimal amount) {
+        return null;
+    }
 
     /*
     Helper methods for working

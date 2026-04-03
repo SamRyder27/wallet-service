@@ -3,6 +3,7 @@ package com.rs.payments.wallet.service.impl;
 
 import com.rs.payments.wallet.dto.BalanceResponse;
   // import com.rs.payments.wallet.dto.TransferResponse;
+import com.rs.payments.wallet.dto.TransferResponse;
 import com.rs.payments.wallet.exception.InsufficientFundsException;
 import com.rs.payments.wallet.exception.ResourceNotFoundException;
 import com.rs.payments.wallet.exception.WalletAlreadyExistsException;
@@ -237,6 +238,123 @@ class WalletServiceImplTest {
         void shouldThrowForNullAmount() {
             assertThrows(IllegalArgumentException.class,
                     () -> walletService.withdraw(walletId, null));
+        }
+    }
+
+    // ── getBalance ────────────────────────────────────────────────────────────
+    @Nested
+    @DisplayName("getBalance")
+    class BalanceTests {
+
+        @Test
+        @DisplayName("Should return correct balance for existing wallet")
+        void shouldReturnBalance() {
+            when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
+
+            BalanceResponse response = walletService.getBalance(walletId);
+
+            assertEquals(walletId, response.getWalletId());
+            assertEquals(new BigDecimal("100.00"), response.getBalance());
+        }
+
+        @Test
+        @DisplayName("Should throw ResourceNotFoundException when wallet not found")
+        void shouldThrowWhenNotFound() {
+            when(walletRepository.findById(walletId)).thenReturn(Optional.empty());
+
+            assertThrows(ResourceNotFoundException.class, () -> walletService.getBalance(walletId));
+        }
+    }
+
+    // ── transfer ──────────────────────────────────────────────────────────────
+
+    @Nested
+    @DisplayName("transfer")
+    class TransferTests {
+
+        private UUID toWalletId;
+        private Wallet toWallet;
+
+        @BeforeEach
+        void setUpTransfer() {
+            toWalletId = UUID.randomUUID();
+            toWallet = new Wallet();
+            toWallet.setId(toWalletId);
+            toWallet.setBalance(new BigDecimal("50.00"));
+        }
+
+        @Test
+        @DisplayName("Should transfer atomically and create two transactions")
+        void shouldTransferAndCreateTwoTransactions() {
+            when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
+            when(walletRepository.findById(toWalletId)).thenReturn(Optional.of(toWallet));
+            when(walletRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+            when(transactionRepository.save(any())).thenReturn(new Transaction());
+
+            TransferResponse response = walletService.transfer(walletId, toWalletId, new BigDecimal("30.00"));
+
+            assertNotNull(response);
+            assertEquals(new BigDecimal("70.00"), wallet.getBalance());
+            assertEquals(new BigDecimal("80.00"), toWallet.getBalance());
+            verify(transactionRepository, times(2)).save(any(Transaction.class));
+
+            ArgumentCaptor<Transaction> captor = ArgumentCaptor.forClass(Transaction.class);
+            verify(transactionRepository, times(2)).save(captor.capture());
+            assertTrue(captor.getAllValues().stream()
+                    .anyMatch(t -> t.getType() == TransactionType.TRANSFER_OUT));
+            assertTrue(captor.getAllValues().stream()
+                    .anyMatch(t -> t.getType() == TransactionType.TRANSFER_IN));
+        }
+
+        @Test
+        @DisplayName("Should throw InsufficientFundsException and not modify balances")
+        void shouldThrowOnInsufficientFundsAndRollBack() {
+            when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
+            when(walletRepository.findById(toWalletId)).thenReturn(Optional.of(toWallet));
+
+            BigDecimal originalFrom = wallet.getBalance();
+            BigDecimal originalTo = toWallet.getBalance();
+
+            assertThrows(InsufficientFundsException.class,
+                    () -> walletService.transfer(walletId, toWalletId, new BigDecimal("999.00")));
+
+            assertEquals(originalFrom, wallet.getBalance());
+            assertEquals(originalTo, toWallet.getBalance());
+            verify(walletRepository, never()).save(any());
+            verify(transactionRepository, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("Should throw IllegalArgumentException when transferring to same wallet")
+        void shouldThrowWhenSameWallet() {
+            assertThrows(IllegalArgumentException.class,
+                    () -> walletService.transfer(walletId, walletId, new BigDecimal("10.00")));
+        }
+
+        @Test
+        @DisplayName("Should throw when source wallet not found")
+        void shouldThrowWhenFromWalletNotFound() {
+            when(walletRepository.findById(walletId)).thenReturn(Optional.empty());
+
+            assertThrows(ResourceNotFoundException.class,
+                    () -> walletService.transfer(walletId, toWalletId, new BigDecimal("10.00")));
+        }
+
+        @Test
+        @DisplayName("Should throw when destination wallet not found")
+        void shouldThrowWhenToWalletNotFound() {
+            when(walletRepository.findById(walletId)).thenReturn(Optional.of(wallet));
+            when(walletRepository.findById(toWalletId)).thenReturn(Optional.empty());
+
+            assertThrows(ResourceNotFoundException.class,
+                    () -> walletService.transfer(walletId, toWalletId, new BigDecimal("10.00")));
+        }
+
+        @Test
+        @DisplayName("Should throw for zero amount")
+        void shouldThrowForZeroAmount() {
+            assertThrows(IllegalArgumentException.class,
+                    () -> walletService.transfer(walletId, toWalletId, BigDecimal.ZERO));
         }
     }
 
