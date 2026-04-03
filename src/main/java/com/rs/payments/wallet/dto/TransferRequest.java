@@ -1,8 +1,5 @@
 package com.rs.payments.wallet.dto;
 
-import java.math.BigDecimal;
-import java.util.UUID;
-
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
@@ -10,11 +7,14 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+import java.util.UUID;
+
 
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
-@Schema (description = "Request to transfer funds between wallets")
+@Schema(description = "Request to transfer funds between wallets")
 public class TransferRequest {
 
     @NotNull(message = "Source wallet ID is required")

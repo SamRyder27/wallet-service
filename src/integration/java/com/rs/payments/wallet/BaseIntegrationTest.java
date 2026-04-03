@@ -2,8 +2,8 @@ package com.rs.payments.wallet;
 
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.output.Slf4jLogConsumer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
@@ -11,15 +11,15 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @org.junit.jupiter.api.Tag("integration")
 public abstract class BaseIntegrationTest {
 
-    @org.springframework.boot.test.web.server.LocalServerPort
-    protected int port;
-
     static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:15-alpine")
             .withLogConsumer(new Slf4jLogConsumer(LoggerFactory.getLogger("postgres")));
 
     static {
         postgres.start();
     }
+
+    @org.springframework.boot.test.web.server.LocalServerPort
+    protected int port;
 
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {

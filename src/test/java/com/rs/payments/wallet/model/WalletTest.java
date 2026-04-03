@@ -1,12 +1,13 @@
 package com.rs.payments.wallet.model;
 
-import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 class WalletTest {
 
@@ -31,7 +32,7 @@ class WalletTest {
         User user = new User();
         UUID userId = UUID.randomUUID();
         user.setId(userId);
-        
+
         UUID walletId = UUID.randomUUID();
         wallet.setId(walletId);
         wallet.setUser(user);
@@ -47,7 +48,7 @@ class WalletTest {
     void shouldTestEqualsAndHashCode() {
         User user1 = new User();
         user1.setId(UUID.randomUUID());
-        
+
         UUID walletId1 = UUID.randomUUID();
         UUID walletId2 = UUID.randomUUID();
         Wallet wallet1 = new Wallet(walletId1, user1, BigDecimal.TEN);

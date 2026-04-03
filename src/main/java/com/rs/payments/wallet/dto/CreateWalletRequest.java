@@ -1,9 +1,10 @@
 package com.rs.payments.wallet.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import java.util.UUID;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+
+import java.util.UUID;
 
 @Data
 @Schema(description = "Request to create a new wallet for a user")

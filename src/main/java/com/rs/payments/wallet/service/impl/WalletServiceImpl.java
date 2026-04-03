@@ -13,13 +13,12 @@ import com.rs.payments.wallet.repository.TransactionRepository;
 import com.rs.payments.wallet.repository.UserRepository;
 import com.rs.payments.wallet.repository.WalletRepository;
 import com.rs.payments.wallet.service.WalletService;
-
-import java.time.LocalDateTime;
-import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Service
 public class WalletServiceImpl implements WalletService {
@@ -62,7 +61,7 @@ public class WalletServiceImpl implements WalletService {
         Wallet wallet = findWalletById(walletId);
         wallet.setBalance(wallet.getBalance().add(amount));
         Wallet saved = walletRepository.save(wallet);
-       recordTransaction(saved, amount, TransactionType.DEPOSIT, "Deposit");
+        recordTransaction(saved, amount, TransactionType.DEPOSIT, "Deposit");
         return saved;
     }
 

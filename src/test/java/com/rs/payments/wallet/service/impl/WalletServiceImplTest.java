@@ -2,7 +2,6 @@ package com.rs.payments.wallet.service.impl;
 
 
 import com.rs.payments.wallet.dto.BalanceResponse;
-  // import com.rs.payments.wallet.dto.TransferResponse;
 import com.rs.payments.wallet.dto.TransferResponse;
 import com.rs.payments.wallet.exception.InsufficientFundsException;
 import com.rs.payments.wallet.exception.ResourceNotFoundException;

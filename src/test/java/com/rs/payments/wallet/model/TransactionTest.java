@@ -1,13 +1,14 @@
 package com.rs.payments.wallet.model;
 
-import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 class TransactionTest {
 
@@ -17,7 +18,7 @@ class TransactionTest {
         Wallet wallet = new Wallet();
         wallet.setId(UUID.randomUUID());
         LocalDateTime now = LocalDateTime.now();
-        
+
         UUID txId = UUID.randomUUID();
         Transaction tx = new Transaction(txId, wallet, BigDecimal.TEN, TransactionType.DEPOSIT, now, "Test");
 
