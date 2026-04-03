@@ -50,7 +50,16 @@ public class WalletController {
         return ResponseEntity.status(HttpStatus.CREATED).body(wallet);
     }
 
-
+    @Operation(
+            summary = "Deposit funds",
+            description = "Deposits the specified amount into the wallet.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Deposit successful",
+                            content = @Content(schema = @Schema(implementation = Wallet.class))),
+                    @ApiResponse(responseCode = "400", description = "Invalid amount"),
+                    @ApiResponse(responseCode = "404", description = "Wallet not found")
+            }
+    )
     @PostMapping("/{id}/deposit")
     public ResponseEntity<Wallet> deposit(@PathVariable UUID id,
                                           @Valid @RequestBody DepositRequest request) {
@@ -58,7 +67,16 @@ public class WalletController {
         return ResponseEntity.ok(wallet);
     }
 
-
+    @Operation(
+            summary = "Withdraw funds",
+            description = "Withdraws the specified amount from the wallet if sufficient balance exists.",
+            responses = {
+                    @ApiResponse(responseCode = "200", description = "Withdrawal successful",
+                            content = @Content(schema = @Schema(implementation = Wallet.class))),
+                    @ApiResponse(responseCode = "400", description = "Invalid amount or insufficient funds"),
+                    @ApiResponse(responseCode = "404", description = "Wallet not found")
+            }
+    )
     @PostMapping("/{id}/withdraw")
     public ResponseEntity<Wallet> withdraw(@PathVariable UUID id,
                                            @Valid @RequestBody WithdrawRequest request) {
