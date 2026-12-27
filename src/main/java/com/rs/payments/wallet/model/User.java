@@ -37,6 +37,10 @@ public class User {
     @Schema(description = "Email address of the user", example = "john.doe@example.com")
     private String email;
 
+    @NotBlank
+    @Column (nullable = false)
+    private String password;
+
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     @com.fasterxml.jackson.annotation.JsonIgnore
     @Schema(hidden = true)

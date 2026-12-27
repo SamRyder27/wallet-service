@@ -92,7 +92,7 @@ public class WalletServiceImpl implements WalletService {
 
     @Override
     @Transactional
-    public TransferResponse transfer(UUID fromWalletId, UUID toWalletId, BigDecimal amount) {
+    public TransferResponse transfer(UUID fromWalletId, UUID toWalletId, BigDecimal amount)  {
 
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Transfer amount must be greater than 0.");

@@ -40,13 +40,15 @@ public class UserController {
                     @ApiResponse(responseCode = "409", description = "Username or email already exists")
             }
     )
-    @PostMapping
+    @PostMapping ("/user")
     public ResponseEntity<User> createUser(@Valid @RequestBody CreateUserRequest request) {
         User user = new User();
         user.setUsername(request.getUsername());
         user.setEmail(request.getEmail());
+        user.setPassword(request.getPassword());
         User created = userService.createUser(user);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
+
     }
 
 }

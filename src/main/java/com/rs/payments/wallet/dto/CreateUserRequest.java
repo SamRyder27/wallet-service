@@ -19,4 +19,8 @@ public class CreateUserRequest {
     @NotBlank
     @Schema(description = "Email address of the user", example = "john.doe@example.com")
     private String email;
+
+    @NotBlank
+    private String password;
+
 }
